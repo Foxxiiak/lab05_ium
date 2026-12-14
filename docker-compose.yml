@@ -1,0 +1,35 @@
+services:
+  train:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: lab05-ium-train:1.0
+    # Uruchom trening, ewaluacje oraz endpoint statusu /status.
+    command: ["python", "-u", "pipeline.py"]
+    env_file:
+      - .env.train
+    mem_limit: 512m  # limit pamieci dla docker stats
+    cpus: 1.0
+    volumes:
+      - ./data:/app/data:ro
+      - ./models:/app/models
+      - ./results:/app/results
+
+  visualize:
+    build:
+      context: ./visualize
+      dockerfile: Dockerfile
+    image: lab05-ium-visualize:1.0
+    # depends_on gwarantuje kolejnosc startu, NIE gotowosc treningu.
+    depends_on:
+      train:
+        condition: service_started
+    environment:
+      TRAIN_STATUS_URL: http://train:5000/status
+      RESULTS_PATH: /app/results/wyniki.txt
+      PORT: "8080"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./results:/app/results:ro
+    ports:
+      - "8080:8080"

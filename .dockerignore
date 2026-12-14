@@ -1,0 +1,15 @@
+.git/
+.gitignore
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+.env.train
+data/
+models/
+results/
+tests/
+*.pdf
+*.docx
+*.zip
