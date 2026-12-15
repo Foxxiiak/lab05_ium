@@ -1,6 +1,5 @@
 """Testy jednostkowe funkcji z modulu data_prep.py."""
 
-import os
 from pathlib import Path
 
 import pandas as pd
@@ -25,7 +24,7 @@ def test_load_data_zwraca_dataframe():
 
 def test_split_data_rozmiar_testu():
     df = load_data(DATA)
-    X_train, X_test, y_train, y_test = split_data(df, 0.2, 42)
+    X_train, X_test, _y_train, y_test = split_data(df, 0.2, 42)
     assert len(X_train) == 142
     assert len(X_test) == 36
     assert len(y_test) == 36

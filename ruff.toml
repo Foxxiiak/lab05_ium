@@ -1,0 +1,3 @@
+# Na Docker Desktop/Windows bind mount moze miec pozorny bit executable.
+[lint]
+ignore = ["EXE002"]

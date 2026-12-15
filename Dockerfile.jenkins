@@ -1,0 +1,15 @@
+# Obraz CI zbudowany na bazie kontenera ML z laboratorium 5.
+FROM lab05-ium-train:1.0
+WORKDIR /app
+
+# Narzedzie uv; wszystkie potrzebne biblioteki sa instalowane przez uv.
+RUN python -m pip install --no-cache-dir uv
+COPY requirements.txt /app/requirements.txt
+RUN uv venv --python /usr/local/bin/python /opt/venv \
+    && uv pip install --python /opt/venv/bin/python -r /app/requirements.txt ruff
+ENV VIRTUAL_ENV=/opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+ENV PYTHONDONTWRITEBYTECODE=1
+
+# uv run --no-project wybiera aktywne /opt/venv (bez pyproject.toml).
+RUN uv run --no-project ruff --version

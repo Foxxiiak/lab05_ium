@@ -39,6 +39,4 @@ def split_data(df, test_size, seed):
 
     X = df.drop(columns=[target_column])
     y = df[target_column]
-    return train_test_split(
-        X, y, test_size=test_size, random_state=seed, stratify=y
-    )
+    return train_test_split(X, y, test_size=test_size, random_state=seed, stratify=y)

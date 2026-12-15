@@ -1,16 +1,13 @@
-"""Kontener train: wykonaj train + evaluate i udostepnij status HTTP.
+"""Trening, ewaluacja i serwer statusu HTTP do laboratorium 5."""
 
-Serwer statusu pozostaje uruchomiony po zakonczeniu uczenia, aby druga
-usluga mogla polaczyc sie po nazwie `train` i aby dac czas na docker stats.
-"""
 import json
 import os
+from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from threading import Thread, Lock
-from datetime import datetime, timezone
+from threading import Lock, Thread
 
-import train
 import evaluate
+import train
 
 _state = {"stage": "starting", "message": "Inicjalizacja pipeline'u"}
 _lock = Lock()
@@ -18,8 +15,11 @@ _lock = Lock()
 
 def update(stage, message):
     with _lock:
-        _state.update(stage=stage, message=message,
-                      updated=datetime.now(timezone.utc).isoformat())
+        _state.update(
+            stage=stage,
+            message=message,
+            updated=datetime.now(UTC).isoformat(),
+        )
     print(f"[PIPELINE] {stage}: {message}", flush=True)
 
 
@@ -38,7 +38,6 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
     def log_message(self, fmt, *args):
-        # Nie zasmiecaj logow kazdym GET /status.
         return
 
 

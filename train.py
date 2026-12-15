@@ -1,4 +1,4 @@
-"""Laboratorium 3: samodzielne trenowanie i zapis modelu."""
+"""Laboratorium 3/8: samodzielny trening i zapis modelu Wine."""
 
 import os
 from pathlib import Path
@@ -16,13 +16,12 @@ load_dotenv(PROJECT_DIR / ".env")
 
 
 def project_path(value):
-    """Zamien sciezke z .env na bezwzgledna wzgledem projektu."""
+    """Zwróc ścieżkę bezwzględną względem katalogu projektu."""
     path = Path(value)
     return path if path.is_absolute() else PROJECT_DIR / path
 
 
 def main():
-    # Wszystkie sciezki i hiperparametry pochodza z .env.
     data_path = project_path(os.environ["DATA_PATH"])
     model_path = project_path(os.environ["MODEL_PATH"])
     test_size = float(os.environ["TEST_SIZE"])
@@ -36,18 +35,21 @@ def main():
         raise ValueError(f"Nieobslugiwany typ modelu: {model_type}")
 
     df = load_data(data_path)
-    X_train, X_test, y_train, y_test = split_data(df, test_size, seed)
+    X_train, X_test, y_train, _y_test = split_data(df, test_size, seed)
 
-    # Pipeline zapamietuje skaler i wytrenowany klasyfikator.
-    model = Pipeline([
-        ("scaler", StandardScaler()),
-        ("classifier", LogisticRegression(
-            C=c_value, max_iter=max_iter, solver=solver, random_state=seed
-        )),
-    ])
+    model = Pipeline(
+        [
+            ("scaler", StandardScaler()),
+            (
+                "classifier",
+                LogisticRegression(
+                    C=c_value, max_iter=max_iter, solver=solver, random_state=seed
+                ),
+            ),
+        ]
+    )
     model.fit(X_train, y_train)
 
-    # Zapisujemy model, a nie dane testowe - ewaluacja odtworzy podzial.
     model_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, model_path)
     print(f"Dane: {len(df)} obserwacji, {X_train.shape[1]} cech")
