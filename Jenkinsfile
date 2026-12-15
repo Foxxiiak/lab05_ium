@@ -19,7 +19,7 @@ pipeline {
         RANDOM_SEED = '42'
         REGULARIZATION_C = '1.0'
         SOLVER = 'lbfgs'
-        MIN_ACCURACY = '0.90'  // Do testu awarii zmien na 1.01; nastepnie przywroc 0.90.
+        MIN_ACCURACY = '1.01'  // Do testu awarii zmien na 1.01; nastepnie przywroc 0.90.
     }
 
     stages {
