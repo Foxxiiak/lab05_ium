@@ -13,3 +13,7 @@ tests/
 *.pdf
 *.docx
 *.zip
+
+prepared/
+model.pkl
+metrics.json

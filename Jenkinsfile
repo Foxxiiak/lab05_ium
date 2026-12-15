@@ -1,5 +1,5 @@
-// Laboratorium 8 - Jenkins Pipeline (projekt Wine z lab. 5)
-// Jenkins uruchamia Dockera przez wtyczke Docker Pipeline.
+// Laboratorium 9 - pelny pipeline ML dla klasyfikatora Wine
+// Kontynuacja lab. 8, ta sama instancja Jenkins i obraz CI.
 pipeline {
     agent any
 
@@ -7,30 +7,28 @@ pipeline {
         timestamps()
     }
 
+    parameters {
+        string(name: 'MAX_ITER', defaultValue: '1000',
+               description: 'Maksymalna liczba iteracji LogisticRegression (liczba dodatnia)')
+    }
+
     environment {
         DATA_PATH = 'data/wine.csv'
         TARGET_COLUMN = 'target'
         TEST_SIZE = '0.2'
         RANDOM_SEED = '42'
-        MODEL_TYPE = 'logistic_regression'
-        MODEL_PATH = 'models/wine_model.joblib'
-        RESULTS_PATH = 'results/wyniki.txt'
-        MAX_ITER = '1000'
         REGULARIZATION_C = '1.0'
         SOLVER = 'lbfgs'
+        MIN_ACCURACY = '0.90'  // Do testu awarii zmien na 1.01; nastepnie przywroc 0.90.
     }
 
     stages {
         stage('Checkout') {
-            steps {
-                checkout scm
-            }
+            steps { checkout scm }
         }
 
         stage('Build') {
             steps {
-                // Obraz CI dziedziczy po lokalnym obrazie lab05-ium-train:1.0.
-                // Zaleznosci z requirements.txt instaluje uv w Dockerfile.jenkins.
                 sh 'docker build -t lab05-ium-train:1.0 -f Dockerfile .'
                 sh 'docker build -t lab08-ium-ml:1.0 -f Dockerfile.jenkins .'
             }
@@ -59,7 +57,20 @@ pipeline {
                 }
             }
             steps {
-                sh 'uv run --no-project python -m pytest -v'
+                sh 'uv run --no-project python -m pytest -q'
+            }
+        }
+
+        stage('Data prep') {
+            agent {
+                docker {
+                    image 'lab08-ium-ml:1.0'
+                    reuseNode true
+                    args '-u root:root'
+                }
+            }
+            steps {
+                sh 'uv run --no-project python prepare_data.py'
             }
         }
 
@@ -72,18 +83,29 @@ pipeline {
                 }
             }
             steps {
-                sh 'uv run --no-project python train.py'
-                sh 'uv run --no-project python evaluate.py'
-                // Model z lab. 5 jest zapisywany przez joblib; plik archiwalny ma nazwe model.pkl.
-                sh 'cp models/wine_model.joblib model.pkl'
+                // MAX_ITER to jeden parametr liczbowy wykorzystywany podczas treningu.
+                sh 'uv run --no-project python train_model.py --max-iter "${MAX_ITER:-1000}"'
+            }
+        }
+
+        stage('Evaluate') {
+            agent {
+                docker {
+                    image 'lab08-ium-ml:1.0'
+                    reuseNode true
+                    args '-u root:root'
+                }
+            }
+            steps {
+                // Niezerowy kod wyjscia blokuje archiwizacje w post/success.
+                sh 'uv run --no-project python evaluate_model.py --min-accuracy "$MIN_ACCURACY"'
             }
         }
     }
 
     post {
         success {
-            archiveArtifacts artifacts: 'model.pkl', fingerprint: true
+            archiveArtifacts artifacts: 'model.pkl,metrics.json', fingerprint: true
         }
     }
 }
-

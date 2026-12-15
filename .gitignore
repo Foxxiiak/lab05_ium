@@ -10,3 +10,8 @@ results/*.txt
 # Lab 6
 .env.*.local
 *.log
+
+# Lab 9 - artefakty generowane lokalnie i w Jenkinsie
+prepared/
+model.pkl
+metrics.json
