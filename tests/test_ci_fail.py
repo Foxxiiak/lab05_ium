@@ -1,2 +1,4 @@
 def test_celowy_blad():
-    assert 1 == 2
+    actual = 1
+    expected = 2
+    assert actual == expected
